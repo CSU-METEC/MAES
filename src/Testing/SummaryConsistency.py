@@ -2,9 +2,9 @@
 SummaryConsistency.py — directory-level consistency checks for a MAES Summary/ output.
 
 Given a `Summary/` parquet directory (the output of the `summarize` / `simSummary`
-phases), run a battery of cheap invariant checks and report violations. Unlike
-`SummaryTest.py` (which compares new-vs-legacy output and needs a scenario config),
-this operates on a directory alone and is unit-testable on synthetic DataFrames.
+phases), run a battery of cheap invariant checks and report violations. It needs
+no scenario config or legacy output: it operates on a directory alone and is
+unit-testable on synthetic DataFrames.
 
 Two tiers, independently switchable:
 
@@ -13,8 +13,7 @@ Two tiers, independently switchable:
       simulation window (issue #87), emissions non-negative, totalEmission_kg
       consistent with rate x duration.
     - SiteSummary / SimSummary: mean <= max (violation); lowerCI <= mean <= upperCI
-      (warning — can be valid for heavily right-skewed distributions, matching
-      SummaryTest.checkSimSummaryConsistency).
+      (warning — can be valid for heavily right-skewed distributions).
     - PDF / SimPDF: probability non-negative, CDF monotone non-decreasing and
       bounded by 1.
 
@@ -134,7 +133,7 @@ def check_instemissions(ieDF, simDurationSecs, rtol=1e-6):
 def check_summary_bounds(df, dataset, rtol=1e-9, atol=1e-12):
     """mean <= max is a hard invariant (mean is the average of the readings, bounded
     by their max). CI-bound ordering is a warning — valid for skewed distributions
-    with extreme MC outliers (see SummaryTest.checkSimSummaryConsistency).
+    with extreme MC outliers.
 
     Comparisons use a small relative tolerance: for a constant-rate emitter every
     reading is identical, so mean = sum/N can land ~1 ULP (~1e-16 relative) above the
