@@ -1,47 +1,69 @@
-# Mechanistic Air Emissions Simulator - MAES
+# Mechanistic Air Emissions Simulator (MAES)
 
-## Quickstart
+MAES simulates air emissions from oil and gas sites described in Excel study sheets.
 
-### Requirements
-* Python 3.11 or later
-* Git
-* Python environment manager (e.g., Anaconda, Miniconda, pipenv or virtualenv)
+## Requirements
 
-### Installation
-To install MAES, clone the repository, create & configure a virtual enviroment.  
-This example assumes you are using conda.  If you don't have it, download & install from
-[miniconda install](https://www.anaconda.com/download/success) -- 
-scroll past the Anaconda installers to the Miniconda installers.
-1. Start an anaconda prompt
-1. `conda create -n MAES python=3.12`
-1. `conda activate MAES`
-1. `git clone https://github.com/CSU-METEC/MAES`
-1. `cd MAES`
-1. `conda install -c conda-forge --file requirements.txt`
+- Python 3.12 or newer
+- Git
 
-### Create a project structure
+No administrator rights, conda or IDE are needed.
 
-Note -- this section assumes MAES was installed in c:\MAES.  
-If you installed it elsewhere, use that directory in the following instructions
+## Install and run
 
-1. Create a directory *outside* of c:\MAES for your project files.  For purposes of these instructions, 
-assume it is c:\MAES-Project. 
-1. Copy the config and input directories from C:\MAES to c:\MAES-Project
-1. Start pycharm in c:\MAES-Project
-1. Set the virtual environment you created above to be the python interpreter
-1. Set the c:\MAES\src directory as a content root & mark it as a source directory
-1. Run c:\MAES\src\SiteMain2.py & edit the configuration:
-   1. Set the working directory to be c:\MAES-Project
-   1. Add `-s MEET2/ConstantSeparator.xlsx` as a script parameter
-1. This should produce a MAES run in the pycharm output window.  
-If it does so, you have successfully installed & configured MAES.
-
-<<<<<<< HEAD
-### Usage
-To run MAES, run the following command:
-```bash
-python src/SiteMain2.py -mc 2 -s C3/C3_Prototypical_Sites/P3_2stages_VRU.xlsx
+```
+git clone https://github.com/CSU-METEC/MAES
+cd MAES
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python src/SiteMain2.py -s C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx -mc 2
 ```
 
-=======
->>>>>>> fcaa85b793ef9fe63d404ae58e13dba5b07d25c0
+On macOS or Linux, activate the environment with `source .venv/bin/activate` instead.
+
+The run takes a few seconds and writes its results under `output/`. Run every command from the
+`MAES` folder.
+
+Useful options (`python src/SiteMain2.py --help` lists them all):
+
+| Option | Meaning |
+|---|---|
+| `-s` | Study sheet, relative to `input/Studies/`. Without it, `MEET2/ConstantSeparator.xlsx` runs |
+| `-mc` | Number of Monte Carlo iterations |
+| `-w` | Number of parallel workers |
+| `-or` | Folder to write results to, instead of `output/` |
+
+## Running your own studies
+
+Put your study sheet in a folder under `input/Studies/`, for example
+`input/Studies/MyStudies/MySite.xlsx`, and run:
+
+```
+python src/SiteMain2.py -s MyStudies/MySite.xlsx
+```
+
+Paths inside a study sheet, such as its gas-composition file or factors file, are read from the
+`MAES` folder, so write them as `input/...`. The sheets in `input/Studies/TestBatch/` are
+worked examples: well pads with one, two and three stages of separation, and a compressor
+station with a dehydrator. Running from another folder is not supported yet (issue #18).
+
+## Supported Python versions
+
+Python 3.12 and newer. The minimum rises each October, when the oldest supported Python
+version reaches end of life.
+
+## Other ways to install
+
+- **conda:** create and activate an environment with Python 3.12 or newer, then run the same
+  `pip install -r requirements.txt`.
+- **Poetry:** `poetry install`, then `poetry run python src/SiteMain2.py ...`.
+
+## Tests
+
+```
+pytest test
+pytest test -m studies
+```
+
+The second command runs every study sheet in `input/Studies/` (about a minute).
