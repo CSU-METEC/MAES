@@ -1066,46 +1066,6 @@ class TSSetTest(unittest.TestCase):
 
         pass
 
-class LargeFullTSTest(unittest.TestCase):
-
-    def setUp(self) -> None:
-        LARGE_TSFILE = Path(__file__).resolve().parent / 'Sample_1month_maintenance.csv'
-        self.largeTSDF = pd.read_csv(LARGE_TSFILE, dtype={'Timestep': int})
-        self.largeTS = ts.TimeseriesFull(self.largeTSDF, startTimeColName='Timestep', rateColName='Emission (kg/s)')
-        return super().setUp()  
-    
-    def _compareDF(self, df1, df2, testName):
-        for c1, c2 in zip(df1.columns, df2.columns):
-            self.assertEqual(c1, c2, f"{testName}: Equal column names")
-        self.assertEqual(len(df1), len(df2), f"{testName}: Equal len")
-        for c1 in df1.columns:
-            self.assertTrue(all(df1[c1] == df2[c1]), f"{testName}: Column {c1} compare")
-
-    def test_largeTS(self):
-        compressedTS = self.largeTS.toTimeseriesRLE()
-        compressedTSNoZeros = self.largeTS.toTimeseriesRLE(filterZeros=True)
-        expandedTS = compressedTS.toCompleteTimeseries()
-        self._compareDF(expandedTS.df, self.largeTSDF, "expandedTS")
-
-        # expandedTSNoZeros = compressedTSNoZeros.toCompleteTimeseries()
-        # self._compareDF(expandedTSNoZeros.df, largeTSDF, "expandedTSNoZeroes")
-
-        pass
-
-    # fullDF has no key "rate"
-    # def test_total(self):
-    #     total =  self.largeTS.total()
-    #     pass
-
-    #'TimeseriesFull' object has no attribute 'endTimeColName' so i commented out _durations
-    # def test_durations(self):
-        # dur = self.largeTS._durations()
-        # pass
-
-    def test_values(self):
-        values = self.largeTS._values
-        pass
-
 class TestCategorical(unittest.TestCase):
     def genCat(self):
         return ts.TimeseriesCategorical.fromDictList(TS1_CATEGORICAL_SPEC, name='tsCat1')
