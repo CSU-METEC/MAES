@@ -4,7 +4,7 @@ MAES simulates air emissions from oil and gas sites described in Excel study she
 
 ## Requirements
 
-- Python 3.12 or newer
+- Python 3.12, 3.13 or 3.14
 - Git
 
 No administrator rights, conda or IDE are needed.
@@ -50,12 +50,13 @@ station with a dehydrator. Running from another folder is not supported yet (iss
 
 ## Supported Python versions
 
-Python 3.12 and newer. The minimum rises each October, when the oldest supported Python
+Python 3.12 to 3.14. Python 3.15 is not supported yet: MAES needs pandas below version 3, which
+does not install on 3.15. The minimum rises each October, when the oldest supported Python
 version reaches end of life.
 
 ## Other ways to install
 
-- **conda:** create and activate an environment with Python 3.12 or newer, then run the same
+- **conda:** create and activate an environment with Python 3.12 to 3.14, then run the same
   `pip install -r requirements.txt`.
 - **Poetry:** `poetry install`, then `poetry run python src/SiteMain2.py ...`.
 
