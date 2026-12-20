@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  readme-install:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12", "3.14"]   # oldest and newest supported
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install, as the README says
+        run: python -m pip install -r requirements.txt
+      - name: README example
+        run: python src/SiteMain2.py -s C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx -mc 2
+      - name: Default study (no arguments)
+        run: python src/SiteMain2.py -mc 1
+      - name: Tests, including the conflict-marker and formula-value guards
+        run: python -m pytest test -q
+      - name: Every example study
+        run: python -m pytest test -q -m studies
+
+  poetry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install poetry
+      - run: poetry check --lock
+      - run: poetry install
+      - run: poetry run python -m pytest test -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t maes .
+      - name: Default study in the container
+        run: docker run --rm maes -mc 1

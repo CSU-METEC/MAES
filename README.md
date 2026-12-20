@@ -51,7 +51,8 @@ station with a dehydrator. Running from another folder is not supported yet (iss
 ## Supported Python versions
 
 Python 3.12 to 3.14. Python 3.15 is not supported yet: MAES needs pandas below version 3, which
-does not install on 3.15. The minimum rises each October, when the oldest supported Python
+does not install on 3.15. Every pull request is tested on Windows, macOS and Linux with the
+oldest and newest supported versions. The minimum rises each October, when the oldest supported Python
 version reaches end of life.
 
 ## Other ways to install
@@ -59,6 +60,10 @@ version reaches end of life.
 - **conda:** create and activate an environment with Python 3.12 to 3.14, then run the same
   `pip install -r requirements.txt`.
 - **Poetry:** `poetry install`, then `poetry run python src/SiteMain2.py ...`.
+- **Docker:** `docker build -t maes .`, then
+  `docker run --rm -v "$PWD/output:/maes/output" maes -s C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx`.
+  Arguments after the image name go to `SiteMain2.py`; results appear in `output/`. In Windows
+  Command Prompt, write `%cd%` instead of `$PWD`.
 
 ## Tests
 
