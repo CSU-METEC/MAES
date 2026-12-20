@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+venv
+output
+docs
+test
+**/__pycache__
+**/*.pyc
+results_*.csv
+PDFCache_*.csv
+Dockerfile
+.dockerignore

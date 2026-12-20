@@ -101,7 +101,7 @@ def test_seeded_sim_run_reproducible(tmp_path: pathlib.Path) -> None:
                 sys.executable,
                 "src/SiteMain2.py",
                 "-mc", "5",
-                "-s", "C3/C3_Prototypical_Sites/P1_1stage_noflare.xlsx",
+                "-s", "C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx",
                 "-or", str(out_dir),
             ],
             cwd=MAES_ROOT,

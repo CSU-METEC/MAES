@@ -99,10 +99,7 @@ Compressors,Comp_emp_wet_seal_vent,ts_compressor,EmpiricalFlowProduction,,Midstr
 Compressors,Comp_single_unit_vent_large_emitter,ts_compressor,SpecificLeaksProduction,1,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Compressor Single-Unit Vent Large Emitter.csv,gef,no,Confirm EF
 Compressors,Comp_single_unit_vent_leak,ts_compressor,SpecificLeaksProduction,1,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Compressor Common Single-Unit Vent.csv,gef,no,Confirm EF
 Compressors,Comp_starter_vent_leak,ts_compressor,SpecificLeaksProduction,1,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Compressor Starter Vent.csv,gef,no,Confirm EF
-<<<<<<< HEAD
 Compressors,Crankcase_em,ts_compressor,EmpiricalFlowFromMajorEquipment,,,gef,no,Confirm EF
-=======
->>>>>>> 0c525ae70356439ac7e655703ff31b96a4df5f47
 ,,,,,,,,
 YardPiping,YP_component_leak,gef_misc,LeakProduction,20,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_YardPiping Component.csv,gef,yes,
 YardPiping,YP_pneumatic,gef_misc,PneumaticEmitterProduction,Midstream/GEFCombinedMidstream/ActivityData/GEFC_AF_YardPiping Pneumatic Controller.csv,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Pneumatic Any.csv,gef,yes,
@@ -1779,26 +1776,17 @@ YardPiping,Stn_common_vent_leak,Allen,SpecificLeaksProduction,2,Midstream/GEFCom
 YardPiping,Stn_common_vent_large_emitter,Allen,SpecificLeaksProduction,,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Station Station Vent Large Emitter.csv,gef study,no,
 YardPiping,Stn_components_large_emitter,Allen,SpecificLeaksProduction,2,Midstream/GEFCombinedMidstream/EmissionsData/GEFC_EF_Station Components Large Emitter.csv,gef study,no,
 ,,,,,,,,
-Separators,Sep_component_leak,Allen,LeakProduction,N/A,Production/Wellhead/ComponentLeaks/EmissionFactor_Wellheads_AllStudies.csv,gathering study,no,
-Separators,Sep_pneumatic,Allen,PneumaticEmitterProduction,Common/Allen/Rocky Mountain/Allen_RM_SEP_ANY_AF.csv,Common/Allen/Rocky Mountain/Allen_RM_SEP_ANY_EF.csv,gathering study,no,
-Flares,Flare_component_leak,Allen,LeakProduction,20,Common/Allen/Rocky Mountain/Allen_RM_FLARE_CONT_EF.csv,Allen,no,
-Compressors,Blowdown_event,Allen,EmpiricalFlowImmediateProduction,N/A,N/A,,,
 Compressors,Comp_blowdown,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Blowdown Vent.csv,gef study,no,
-Compressors,Comp_component_leak,Allen,LeakProduction,20,Production/Wellhead/ComponentLeaks/EmissionFactor_Wellheads_AllStudies.csv,Allen,no,
 Compressors,Comp_pneumatic,Allen,PneumaticEmitterProduction,Common/Allen/Gulf Coast/Allen_GC_COMPR_ANY_AF.csv,Common/Allen/Rocky Mountain/Allen_RM_ALLPNM_EF.csv,gef study,no,
-Compressors,Comp_emp_dry_seal_vent,Allen,EmpiricalFlowProduction,N/A,Midstream/TS/EmissionsData/TS_EF_Centrifugal DrySealVent (OP).csv,ts study,no,
 Compressors,Rod_packing_vent_nod,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent (NOD).csv,gef study,no,
 Compressors,Rod_packing_vent_nop,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent (NOP).csv,gef study,no,
 Compressors,Rod_packing_vent_op,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent (OP).csv,gef study,no,
-Compressors,Comp_emp_wet_seal_vent,Allen,EmpiricalFlowProduction,N/A,Midstream/TS/EmissionsData/TS_EF_Centrifugal WetSealVent (OP).csv,ts study,no,
 Compressors,Comp_single_unit_vent_leak,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Common Single-Unit Vent.csv,gef study,no,
 Compressors,Comp_starter_vent_leak,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Starter Vent.csv,gef study,no,
 Compressors,Dry_seal_large_emitter,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent Large Emitter.csv,gef study,no,
 Compressors,Rod_packing_large_emitter,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent Large Emitter.csv,gef study,no,
 Compressors,Comp_wet_seal_large_emitter,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Rod Packing Vent Large Emitter.csv,gef study,no,
 Compressors,Comp_single_unit_vent_large_emitter,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Single-Unit Vent Large Emitter.csv,gef study,no,
-YardPiping,YP_component_leak,Allen,LeakProduction,20,Production/Wellhead/ComponentLeaks/EmissionFactor_Wellheads_AllStudies.csv,Allen,no,
-YardPiping,YP_pneumatic,Allen,PneumaticEmitterProduction,Common/Allen/Rocky Mountain/Allen_RM_ALLPNM_AF.csv,Common/Allen/Rocky Mountain/Allen_RM_ALLPNM_EF.csv,Allen,no,
 YardPiping,Stn_common_vent_leak,Allen,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Station Common Station Vent.csv,gef study,no,
 YardPiping,Stn_common_vent_large_emitter,Allen,SpecificLeaksProduction,1,Common/DJMiscLargeEmitters/DJProductionFacs_All_LE.csv,gef study,no,
 YardPiping,Stn_components_large_emitter,Allen,SpecificLeaksProduction,1,Common/DJMiscLargeEmitters/DJProductionFacs_All_LE.csv,gef study,no,
@@ -5171,7 +5159,6 @@ Compressors,Comp_wet_seal_large_emitter,PS2_VH_50,SpecificLeaksProduction,1,Comm
 Compressors,Comp_single_unit_vent_large_emitter,PS2_VH_50,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Single-Unit Vent Large Emitter.csv,gef study,no,
 ,,,,,,,,
 Compressors,Comp_blowdown,gef_screw_comp,SpecificLeaksProduction,1,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Screw Compressor Blowdown Vent.csv,gef,yes,
-Compressors,Blowdown_event,gef_screw_comp,EmpiricalFlowImmediateProduction,N/A,N/A,,no,
 Compressors,Comp_component_leak,gef_screw_comp,LeakProduction,20,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Compressor Component.csv,gef,yes,
 Compressors,Comp_pneumatic,gef_screw_comp,PneumaticEmitterProduction,Production/Allen/Rocky Mountain/Allen_RM_ALLPNM_AF.csv,Production/Allen/Rocky Mountain/Allen_RM_ALLPNM_EF.csv,allen,no,
 Compressors,Comp_emp_dry_seal_vent,gef_screw_comp,EmpiricalFlowProduction,N/A,Common/GEFCombinedCommon/EmissionsData/GEFC_EF_Screw Compressor Any Other Vent.csv,gef,yes,

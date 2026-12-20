@@ -53,7 +53,7 @@ def test_minimal_run(tmp_path: pathlib.Path) -> None:
             sys.executable,
             "src/SiteMain2.py",
             "-mc", "1",
-            "-s", "C3/C3_Prototypical_Sites/P1_1stage_noflare.xlsx",
+            "-s", "C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx",
             "-or", str(tmp_path),
         ],
         cwd=MAES_ROOT,
