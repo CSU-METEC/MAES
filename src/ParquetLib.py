@@ -9,7 +9,6 @@ import Units as u
 from pathlib import Path
 import re
 import urllib.parse as up
-import Summaries as sm
 import json
 import pyarrow as pa
 
@@ -29,17 +28,6 @@ SUMMARY_EMISSION_DS = 'summaryEmission'
 SECONDSINHOUR = 3600
 US_TO_PER_METRIC_TON = 1.10231
 US_TO_PER_HOUR_TO_KG_PER_HOUR = 0.1035
-
-def toBaseParquet(config, df, dsName, partition_cols=['site', 'mcRun'], baseName=None):
-    pqBase = au.expandFilename(config['parquetBaseTemplate'], {**config, 'dataset': dsName})
-    toParquetkwArgs = {
-        'partition_cols': partition_cols,
-        'index': False
-    }
-    if baseName is not None:
-        toParquetkwArgs = {**toParquetkwArgs, 'basename_template': f"{baseName}-{{i}}.parquet"}
-
-    df.to_parquet(pqBase, existing_data_behavior='delete_matching', **toParquetkwArgs)
 
 def toBaseParquetFullConfig(config, df, dsName, partition_cols=['site', 'mcRun'], basename=None,
                              existing_data_behavior='delete_matching'):
@@ -159,105 +147,6 @@ def _extendDSName(ds, site, mcRun):
             return dsPath / f'site={site}'
         else:
             return dsPath / f'site={site}/mcRun={mcRun}'
-
-def safe_read_parquet_summary(config, *, site=None, mcRun=None):
-    """
-    Robust reader for summary parquet partitions.
-
-    Order of attempts
-    -----------------
-    1.  ParquetLib.readParquetSummary  – the fast path.
-    2.  pyarrow.parquet.ParquetDataset.read() – still fast, but may raise the
-        ArrowNotImplementedError if schemas clash.
-    3.  Manual per-file read + pandas.concat – always works, a bit slower.
-
-    Returns
-    -------
-    pandas.DataFrame
-    """
-    # ─────────────────────────────────────────────────────────────────────────
-    # Build the on-disk path for the requested slice
-    # ─────────────────────────────────────────────────────────────────────────
-    base_dir = getattr(config, "parquetSummaryDS", None) or config["parquetSummaryDS"]
-    base_path = Path(base_dir)
-
-    if site:
-        base_path = base_path / f"site={up.quote(site)}"
-    if mcRun is not None:
-        base_path = base_path / f"mcRun={mcRun}"
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # 1. Try the library helper (fastest)
-    # ─────────────────────────────────────────────────────────────────────────
-    try:
-        import ParquetLib as Pl  # local import avoids circularity at import-time
-        return Pl.readParquetSummary(config, site=site, mcRun=mcRun)
-    except Exception:
-        # Anything thrown here will be retried with the slower fallbacks
-        pass
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # 2. Try pyarrow’s dataset reader (still vectorised & fast)
-    # ─────────────────────────────────────────────────────────────────────────
-    try:
-        ds = pq.ParquetDataset(str(base_path), use_legacy_dataset=False)
-        return ds.read().to_pandas()
-    except Exception:
-        # On ArrowNotImplementedError or other merge issues we fall through
-        pass
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # 3. Last-resort: read each physical file separately and concat
-    # ─────────────────────────────────────────────────────────────────────────
-    parquet_files = list(base_path.rglob("*.parquet"))
-    if not parquet_files:
-        raise FileNotFoundError(str(base_path))
-
-    frames = []
-    for fp in parquet_files:
-        table = pq.read_table(fp)  # each individual file has a valid schema
-        frames.append(table.to_pandas())  # convert here to sidestep Arrow merging
-
-    df = pd.concat(frames, ignore_index=True, sort=False)
-
-    # Ensure partition columns are present for downstream code
-    if site and "site" not in df.columns:
-        df["site"] = site
-    if mcRun is not None and "mcRun" not in df.columns:
-        df["mcRun"] = mcRun
-
-    return df
-
-def continueReadPQFile(pqBase, **kwargs):
-    try:
-        ds = pq.ParquetDataset(str(pqBase), use_legacy_dataset=False, **kwargs)
-        return ds.read().to_pandas()
-    except Exception as e:
-        # On ArrowNotImplementedError or other merge issues we fall through
-        pass
-
-    # ─────────────────────────────────────────────────────────────────────────
-    # 3. Last-resort: read each physical file separately and concat
-    # ─────────────────────────────────────────────────────────────────────────
-    parquet_files = list(pqBase.rglob("*.parquet"))
-    if not parquet_files:
-        raise FileNotFoundError(str(pqBase))
-
-    frames = []
-    for fp in parquet_files:
-        table = pq.read_table(fp)  # each individual file has a valid schema
-        frames.append(table.to_pandas())  # convert here to sidestep Arrow merging
-
-    df = pd.concat(frames, ignore_index=True, sort=False)
-
-    # Ensure partition columns are present for downstream code
-    if site and "site" not in df.columns:
-        df["site"] = site
-    if mcRun is not None and "mcRun" not in df.columns:
-        df["mcRun"] = mcRun
-
-    return df
-
 
 def baseReadParquetFullConfig(config, dsName, site=None, mcRun=None, species=None, sort_by=None, additionalFilters=None):
     if additionalFilters is not None:
@@ -394,33 +283,6 @@ def readParquetEvents(config, site=None, mcRun=None, mergeGC=False, species=None
 
     return retDF
 
-def toParquetNestedOrAnds(listOfAndClauses):
-    orList = list(listOfAndClauses)
-    return orList
-
-def readParquetEventsByMetadata(config, mcRun=None, mergeGC=False, species=None, additionalEventFilters=None, mdFilters=None):
-    if mcRun is not None:
-        mcRunClause = [('mcRun', '=', mcRun)]
-    else:
-        mcRunClause = []
-
-    def toEmitterFilter(x):
-        ret = [
-            *mcRunClause,
-            *additionalEventFilters,
-            ('facilityID', '=', x.facilityID),
-            ('unitID', '=', x.unitID),
-            ('emitterID', '=', x.emitterID)
-        ]
-        return ret
-    mdDF = readParquetMetadata(config, mcRun=mcRun, additionalMDFilters=mdFilters)
-    if mdDF.empty:
-        return pd.DataFrame({'mcRun': [], 'timestamp': [], 'nextTS': [], 'tsValue': [],
-                             'facilityID': [], 'unitID': [], 'emitterID': []})
-    additionalFiltersForEmitters = toParquetNestedOrAnds(map(toEmitterFilter, mdDF.itertuples()))
-    return readParquetEvents(config, mcRun=None, mergeGC=mergeGC, species=species,
-                             additionalEventFilters=additionalFiltersForEmitters)
-
 def coalescePseudoEvents(eventTSDF):
     nonStateEvents = eventTSDF[eventTSDF.command != "STATE_TRANSITION"]
     stateEvents = eventTSDF[eventTSDF.command == "STATE_TRANSITION"]
@@ -458,119 +320,6 @@ def coalescePseudoEvents(eventTSDF):
     columnOrder.append('eventList')
     ret = coalesceEventTSDF[columnOrder]
     return ret
-
-
-def processEmissionsCat(df):
-    df = df.groupby(['facilityID', 'site', 'mcRun', 'species', 'modelEmissionCategory'])['emissions_USTonsPerYear'].sum().reset_index()
-
-    # Sum of emissions for each mcRun
-    sumDF = df.groupby(['facilityID', 'site', 'mcRun', 'species'], as_index=False)['emissions_USTonsPerYear'].sum()
-
-    # Creating 'TOTAL' rows for each mcRun
-    totalDF = pd.DataFrame({'facilityID': sumDF['facilityID'], 'site': sumDF['site'], 'mcRun': sumDF['mcRun'],
-                            'species': sumDF['species'], 'modelEmissionCategory': 'TOTAL',
-                            'emissions_USTonsPerYear': sumDF['emissions_USTonsPerYear']})
-    emissCatDF = pd.concat([df, totalDF], ignore_index=True).sort_values(['facilityID', 'site', 'mcRun'])
-    return emissCatDF
-
-
-def processEquipEmissions(df):
-    df = df.groupby(['site', 'facilityID', 'mcRun', 'METype', 'unitID', 'modelReadableName', 'modelEmissionCategory',
-                     'species', 'emitterID'])['emissions_USTonsPerYear'].sum().reset_index()
-    return df
-
-def processInstantEquipEmissions(df):
-    df['emissions_kgPerH'] = df['emission'] * SECONDSINHOUR
-    df = df[['site', 'facilityID', 'mcRun', 'METype', 'unitID', 'modelReadableName', 'modelEmissionCategory',
-             'timestamp', 'duration', 'species', 'emission', 'emissions_kgPerH', 'emitterID']]
-    newColumnNames = {'emission': 'emissions_kgPerS', 'duration': 'duration_s', 'timestamp': 'timestamp_s'}
-    df.rename(columns=newColumnNames, inplace=True)
-    df = df[df['emissions_kgPerS'] > 0]
-    return df
-
-def filterAbnormalEmissions(df):
-    return df[df['modelEmissionCategory'] != 'FUGITIVE']
-
-def addPsnoOperatorToParquets(retDF, psnoMap, operatorMap):
-
-    retDF['psno'] = retDF['psno'].fillna(retDF['facilityID'].map(psnoMap))
-    retDF['operator'] = retDF['operator'].fillna(retDF['facilityID'].map(operatorMap))
-    return retDF
-
-def postProcessParquetResults(config, df, site):
-    simDuration = config['simDurationDays']
-    df['emissions_USTonsPerYear'] = (df['emission'] * df['duration'] * u.KG_TO_SHORT_TONS) * u.DAYS_PER_YEAR / simDuration
-
-    avg_duration = df[df['command'] == 'EMISSION']['duration'].mean()
-    total_events = len(df[df['command'] == 'EMISSION'])
-    total_years = simDuration / u.DAYS_PER_YEAR  # Assuming u.DAYS_PER_YEAR is defined in Units module
-    avg_frequency = total_events / total_years
-
-    operatorInfo = df[['facilityID', 'operator', 'psno']].drop_duplicates()
-
-    # Get DFs for emissions for the parquet files
-    logging.info("Creating Parquet Files for Emission by Categories for...")
-    emissCatDFParq = processEmissionsCat(df)
-    emissCatDFParq = emissCatDFParq.merge(operatorInfo, on='facilityID')
-    logging.info("Creating Parquet Files for Emission by Equipment...")
-    emissEquipDFParq = processEquipEmissions(df)
-    emissEquipDFParq = emissEquipDFParq.merge(operatorInfo, on='facilityID')
-    logging.info("Creating Parquet Files for Instantaneous Emissions by Equipment...")
-    emissInstEquipDFParq = processInstantEquipEmissions(df)
-    emissInstEquipDFParq = emissInstEquipDFParq.merge(operatorInfo, on='facilityID')
-    
-
-    toBaseParquet(config, emissCatDFParq, 'siteEmissionsbyCat', partition_cols=['facilityID'])
-    toBaseParquet(config, emissEquipDFParq, 'siteEmissionsByEquip', partition_cols=['facilityID'])
-    toBaseParquet(config, emissInstEquipDFParq, 'siteInstantEmissionsByEquip', partition_cols=['facilityID'])
-    avg_data = pd.DataFrame({
-        'facilityID': df['facilityID'].unique(),
-        'average_duration_days': avg_duration,
-        'average_annual_frequency': avg_frequency
-    })
-    toBaseParquet(config, avg_data, 'averageEmissionMetrics', partition_cols=['facilityID'])
-
-    #Check for abnormal condition
-    if not config['abnormal']:
-        sm.generatedCsvSummaries(config, df, site, abnormal="ON")
-        dfAbnormalOFF = filterAbnormalEmissions(df)
-        if dfAbnormalOFF.empty:
-            logger.info(f"No non-fugitive emissions where found for site {site}")
-        else:    
-            sm.generatedCsvSummaries(config, dfAbnormalOFF, site, abnormal="OFF")
-       
-    elif config['abnormal'].upper() == "OFF":
-        dfAbnormalOFF = filterAbnormalEmissions(df)
-        if dfAbnormalOFF.empty:
-            logger.info(f"No non-fugitive emissions where found for site {site}")
-        else:    
-            sm.generatedCsvSummaries(config, dfAbnormalOFF, site, abnormal="OFF")
-    elif config['abnormal'].upper() == "ON":
-        sm.generatedCsvSummaries(config, df, site, abnormal="ON")
-
-    else:
-        raise(ValueError("abnormal value should be on or off"))
-
-
-    return None  # to aggregate stats across sites
-
-
-def postprocess(config):
-    with Timer("Read events") as t0:
-        logging.info("Read Parquet Files")
-        eventDF2 = readParquetEvents(config,
-                                     site=config['siteName'],
-                                     mergeGC=True,
-                                     species=['METHANE', 'ETHANE'],
-                                     additionalEventFilters=[('command', '=', 'EMISSION')])
-        if eventDF2 is None:
-            return
-        t0.setCount(len(eventDF2))
-
-    with Timer("Process events") as t1:
-        for fac, df in eventDF2.groupby('facilityID'):
-            site = df['site'].unique()[0]
-            postProcessParquetResults(config, df, site)
 
 
 def getParquetMetadata(parquetDir):
