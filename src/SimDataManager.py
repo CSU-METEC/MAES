@@ -17,6 +17,8 @@ import TimeseriesTable as ts
 import numpy as np
 import MEETFluidFlow as ff
 import os
+import tempfile
+import atexit
 
 def guaranteeColumn(df, colName, colSet):
     if colName not in colSet:
@@ -80,14 +82,17 @@ class SimDataManager():
 
     @classmethod
     def initStubSimDataManager(cls):
+        # Tests only. The paths are used as given, not expanded as templates, so they must be real
+        # folders; a temporary one keeps the stub from creating folders wherever the test runs.
+        outputDir = tempfile.mkdtemp(prefix="maes-stub-")
+        atexit.register(shutil.rmtree, outputDir, ignore_errors=True)
         FAKE_CONFIG = {
             "scenarioTimestampFormat": "%Y%m%d_%H%M%S",
             "scenarioTimestamp": datetime.now(),
-            "outputDir": "output",
-            "MCSimDir": "{outputDir}",
-            "MCTemplateDir": "{outputDir}/template",
-            # there wasn't templateDir or simDurationSeconds
-            "templateDir": "{simulationRoot}/template",
+            "outputDir": outputDir,
+            "MCSimDir": outputDir,
+            "MCTemplateDir": os.path.join(outputDir, "template"),
+            "templateDir": os.path.join(outputDir, "template"),
             "simDurationSeconds": 4,
         }
         fakeSDM = SimDataManager(FAKE_CONFIG)
