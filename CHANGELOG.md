@@ -9,7 +9,7 @@ No change to simulation results.
 
 - **Install:** `requirements.txt` gives minimum versions instead of exact pins, so MAES installs
   on current Python versions, and now includes pytest (`requirements-dev.txt` is gone). pandas
-  stays below 3 until the engine supports it, so Python 3.12 to 3.14 is required (pandas 2 does
+  stays below 3 until the engine supports it (#148), so Python 3.12 to 3.14 is required (pandas 2 does
   not install on 3.15). Poetry uses the standard `[project]` table and no longer builds a package.
 - **README:** rewritten around one install route that works on Windows, macOS and Linux, with
   sections on running your own studies, conda, Poetry and Docker.

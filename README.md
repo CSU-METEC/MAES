@@ -51,7 +51,7 @@ station with a dehydrator. Running from another folder is not supported yet (iss
 ## Supported Python versions
 
 Python 3.12 to 3.14. Python 3.15 is not supported yet: MAES needs pandas below version 3, which
-does not install on 3.15. Every pull request is tested on Windows, macOS and Linux with the
+does not install on 3.15 (issue #148). Every pull request is tested on Windows, macOS and Linux with the
 oldest and newest supported versions. The minimum rises each October, when the oldest supported Python
 version reaches end of life.
 
