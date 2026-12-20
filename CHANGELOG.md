@@ -3,6 +3,32 @@
 
 ## v0.4.0 (unreleased)
 
+### Housekeeping (2026-12-19)
+
+No change to simulation results.
+
+- **Install:** `requirements.txt` gives minimum versions instead of exact pins, so MAES installs
+  on current Python versions, and now includes pytest (`requirements-dev.txt` is gone). pandas
+  stays below 3 until the engine supports it, so Python 3.12 to 3.14 is required (pandas 2 does
+  not install on 3.15). Poetry uses the standard `[project]` table and no longer builds a package.
+- **README:** rewritten around one install route that works on Windows, macOS and Linux, with
+  sections on running your own studies, conda, Poetry and Docker.
+- **Example studies:** the example study sheets that no longer ran are removed. Added
+  `input/Studies/TestBatch/`: well pads with one, two and three separation stages and a
+  compressor station with a dehydrator. The default study `MEET2/ConstantSeparator.xlsx` runs again.
+- **Factors file:** removed merge-conflict markers and the duplicate rows of 10 tag pairs whose
+  duplicates were identical, which made any site using them fail (issue #78, partly).
+- **Removed unused code:** generated docs (`docs/build/`), standalone scripts outside the run path
+  (reasons on issue #67), and the legacy summary chain (`Summaries.py`; issue #109).
+- **Tests:** the older tests that still pass now run from `test/unit/`; six that fail on `main`
+  are marked as expected failures. New checks for merge-conflict markers, study sheets saved
+  without formula values, `requirements.txt` matching `pyproject.toml`, and every example study
+  running (`pytest test -m studies`). Tests no longer leave a `{simulationRoot}` folder behind.
+- **CI:** tests and example studies run on every pull request. Releases are made only for `v*`
+  tags and no longer include a wheel.
+- **Docker:** current Python base image; installs from the lock file; `docker run` takes
+  `SiteMain2.py` arguments.
+
 ### Bug Fixes (2026-06-03)
 
 - **SimRNG.py** / **SiteMain2.py** — site-aware MC seeding (issue #106). `runSim` seeded
