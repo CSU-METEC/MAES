@@ -20,7 +20,7 @@ Two tiers:
   (preserving #69's per-run determinism), and that ``--randomSeed`` shifts
   both sites while keeping them distinct.
 
-Run the slow tier in the engine's runtime env (MAES conda env).
+Run only the slow tier with ``pytest test -m slow``.
 """
 
 import pathlib

@@ -29,7 +29,7 @@ package-mode = false
 
 [tool.pytest.ini_options]
 markers = [
-    "slow: long-running engine integration tests (run in the MAES conda env)",
+    "slow: long-running engine integration tests (pytest test -m slow runs only these)",
     "studies: runs every study sheet in input/Studies (pytest test -m studies)",
 ]
 addopts = "-m 'not studies'"
