@@ -2,7 +2,7 @@ import unittest
 import GasComposition3 as gc3
 import SimDataManager as sdm
 
-TEST_FLASH_FILENAME = "UnitTests/testInput/testGasCompositions.csv"
+TEST_FLASH_FILENAME = "testInput/testGasCompositions.csv"
 
 sdm.SimDataManager.initStubSimDataManager()
 

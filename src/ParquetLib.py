@@ -322,30 +322,3 @@ def coalescePseudoEvents(eventTSDF):
     return ret
 
 
-def getParquetMetadata(parquetDir):
-    PARQUET_RE = re.compile(r'events\/site=(?P<site>.*)\/mcRun=(?P<mcRun>.*)')
-
-    fakeConfig = {
-        "parquetEventDS":                       f"{parquetDir}/events",
-        "parquetTimeseriesDS":                  f"{parquetDir}/timeseries",
-        "parquetGasCompositionDS":              f"{parquetDir}/gascomposition",
-        "parquetMetadataDS":                    f"{parquetDir}/metadata",
-        "parquetSummaryDS":                     f"{parquetDir}/SummaryLegacy",
-        "parquetEventListDS":                   f"{parquetDir}/eventList",
-        "parquetFilteredEventSummaryDS":        f"{parquetDir}/filteredEventSummary",
-        "parquetSiteInstantaneousEmissionsDS":  f"{parquetDir}/siteInstantaneousEmissions",
-        "parquetSiteEmissionsByEquipmentDS":    f"{parquetDir}/siteEmissionsByEquipment",
-        "parquetSiteEmissionsByCategoryDS":     f"{parquetDir}/siteEmissionsByCategory",
-
-    }
-
-    pqBasePath = Path(parquetDir)
-    matchList = []
-    for singleFile in pqBasePath.glob('events/site=*/mcRun=*'):
-        pqDSName = singleFile.relative_to(pqBasePath).as_posix()
-        match = re.match(PARQUET_RE, pqDSName)
-        matchDict = match.groupdict()
-        matchList.append(matchDict)
-    pqMetadataDF = pd.DataFrame(matchList)
-    pqMetadataDF = pqMetadataDF.assign(mcRun=pqMetadataDF['mcRun'].astype(int))
-    return pqMetadataDF, fakeConfig
