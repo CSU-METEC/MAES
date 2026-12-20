@@ -38,7 +38,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "src"))
 import SimRNG
 
 MAES_ROOT = pathlib.Path(__file__).parent.parent
-SOURCE_STUDY = MAES_ROOT / "input/Studies/C3/C3_Prototypical_Sites/P1_1stage_noflare.xlsx"
+SOURCE_STUDY = MAES_ROOT / "input/Studies/C3/C3_Prototypical_Sites/P2_2stages_flare.xlsx"
 FIXTURE_SIM_DAYS = 7
 MC_ITERATIONS = 1
 
