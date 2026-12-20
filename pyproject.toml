@@ -38,7 +38,9 @@ python-semantic-release = "^9.15.2"
 [tool.pytest.ini_options]
 markers = [
     "slow: long-running engine integration tests (run in the MAES conda env)",
+    "studies: runs every study sheet in input/Studies (pytest test -m studies)",
 ]
+addopts = "-m 'not studies'"
 
 [build-system]
 requires = ["poetry-core"]
