@@ -1,9 +1,11 @@
-"""Guards against two problems that reached main before: unresolved merge-conflict markers, and
-study sheets whose formula cells have no saved value (a sheet saved by a script instead of Excel,
-which the engine then reads as blanks)."""
+"""Guards against problems that reached main before: unresolved merge-conflict markers, study
+sheets whose formula cells have no saved value (a sheet saved by a script instead of Excel, which
+the engine then reads as blanks), requirements.txt and pyproject.toml drifting apart, and modules
+that no longer import."""
 import pathlib
 import re
 import subprocess
+import sys
 import tomllib
 import zipfile
 from xml.etree import ElementTree
@@ -59,3 +61,24 @@ def test_requirements_match_pyproject():
     req = {l.split("#")[0].strip().replace(" ", "") for l in open(ROOT / "requirements.txt") if l.split("#")[0].strip()}
     proj = {d.replace(" ", "") for d in tomllib.load(open(ROOT / "pyproject.toml", "rb"))["project"]["dependencies"]}
     assert req == proj, f"only in requirements.txt: {sorted(req - proj)}; only in pyproject.toml: {sorted(proj - req)}"
+
+
+def test_every_src_module_imports():
+    """A module broken by a deleted dependency fails here instead of sitting unnoticed, as
+    src/utilities/FluidFlowVerification.py did on main. One subprocess, so imports cannot affect
+    the other tests."""
+    src = ROOT / "src"
+    names = sorted(".".join(p.relative_to(src).with_suffix("").parts) for p in src.rglob("*.py")
+                   if p.name != "__init__.py" and "__pycache__" not in p.parts)
+    script = ("import importlib, sys\n"
+              "sys.path.insert(0, 'src')\n"
+              "failed = []\n"
+              "for name in sys.argv[1:]:\n"
+              "    try:\n"
+              "        importlib.import_module(name)\n"
+              "    except BaseException as e:\n"
+              "        failed.append(f'{name}: {type(e).__name__}: {e}')\n"
+              "print('\\n'.join(failed))\n"
+              "sys.exit(1 if failed else 0)\n")
+    run = subprocess.run([sys.executable, "-c", script, *names], cwd=ROOT, capture_output=True, text=True)
+    assert run.returncode == 0, f"modules that do not import:\n{run.stdout}{run.stderr[-2000:]}"

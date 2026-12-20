@@ -23,8 +23,8 @@ No change to simulation results.
   (reasons on issue #67), and the legacy summary chain (`Summaries.py`; issue #109).
 - **Tests:** the older tests that still pass now run from `test/unit/`; six that fail on `main`
   are marked as expected failures. New checks for merge-conflict markers, study sheets saved
-  without formula values, `requirements.txt` matching `pyproject.toml`, and every example study
-  running (`pytest test -m studies`). Tests no longer leave a `{simulationRoot}` folder behind.
+  without formula values, `requirements.txt` matching `pyproject.toml`, every module in `src/`
+  importing, and every example study running (`pytest test -m studies`). Tests no longer leave a `{simulationRoot}` folder behind.
 - **CI:** tests and example studies run on every pull request. Releases are made only for `v*`
   tags and no longer include a wheel.
 - **Docker:** current Python base image; installs from the lock file; `docker run` takes
