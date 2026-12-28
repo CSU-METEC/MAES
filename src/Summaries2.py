@@ -22,6 +22,45 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+def _siteFolder(path, site_name):
+    """The folder holding one site's rows in a hive-partitioned dataset ("site=<name>"),
+    or None if that site has no rows there (a zero-emission site never gets one).
+
+    Found by listing the folder names and decoding them the way pyarrow's writer encoded
+    them, rather than rebuilding the encoded name from the site name: site names with
+    spaces or punctuation are stored percent-encoded ("site=Foo%20Bar"), and a rebuilt
+    name that didn't match exactly would silently read as "no rows" for that site."""
+    root = Path(str(path))
+    if not root.is_dir():
+        return None
+    for child in root.iterdir():
+        if child.is_dir() and child.name.startswith("site=") \
+                and urllib.parse.unquote(child.name[len("site="):]) == str(site_name):
+            return child
+    return None
+
+
+def _siteDataset(path, site_name):
+    """A dataset over ONE site's folder only, or None if the site has no rows.
+
+    Only the site's own folder is opened -- never the whole dataset. Results are
+    combined per site while worker processes are still writing other sites' files into
+    the same dataset (runSummarizeIncremental, runCreatePDFCacheIncremental); opening
+    the whole dataset reads a file footer to infer the schema, and that file could be
+    another site's, half-written at that instant (issue #146). A site is only combined
+    after all of its own MC runs have returned, so its own files are complete.
+    partition_base_dir keeps the "site" column, read from the folder name as before."""
+    folder = _siteFolder(path, site_name)
+    if folder is None:
+        return None
+    partitioning = _ds.partitioning(
+        _pa.schema([('site', _pa.string())]),
+        flavor='hive',
+    )
+    return _ds.dataset(str(folder), format='parquet', partitioning=partitioning,
+                       partition_base_dir=str(path))
+
+
 def _read_parquet_site(path, site_name):
     """Read all rows for a given site from a hive-partitioned parquet dataset.
 
@@ -29,13 +68,9 @@ def _read_parquet_site(path, site_name):
     InstEmissions) never gets its dataset directory written at all -- without this guard,
     callers that expect an empty-but-valid DataFrame back (e.g. finalizePDFCacheFromDisk's
     own "no cache rows, skip" branch) crash instead of reaching it."""
-    if not os.path.exists(str(path)):
+    dataset = _siteDataset(path, site_name)
+    if dataset is None:
         return pd.DataFrame()
-    partitioning = _ds.partitioning(
-        _pa.schema([('site', _pa.string())]),
-        flavor='hive',
-    )
-    dataset = _ds.dataset(str(path), format='parquet', partitioning=partitioning)
     table = dataset.to_table(filter=_ds.field('site') == str(site_name))
     return table.to_pandas()
 
@@ -45,13 +80,9 @@ def _read_parquet_site_mcrun(path, site_name, mcRun):
     mcRun a native int64 data column, so this pushes both predicates into the read
     itself instead of reading the whole site and filtering mcRun in pandas after --
     each concurrent per-mcRun caller only ever materializes its own slice."""
-    if not os.path.exists(str(path)):
+    dataset = _siteDataset(path, site_name)
+    if dataset is None:
         return pd.DataFrame()
-    partitioning = _ds.partitioning(
-        _pa.schema([('site', _pa.string())]),
-        flavor='hive',
-    )
-    dataset = _ds.dataset(str(path), format='parquet', partitioning=partitioning)
     filt = (_ds.field('site') == str(site_name)) & (_ds.field('mcRun') == int(mcRun))
     return dataset.to_table(filter=filt).to_pandas()
 
@@ -1420,11 +1451,11 @@ def finalizeSummariesForSite(config, piecesList, confidenceLevel=95):
     # shutil.rmtree's ignore_errors=True masking the failure completely. Real-world
     # site names with spaces/punctuation are the norm, not the exception, so this
     # left scratch data behind on nearly every real multi-site run (confirmed: 86 of
-    # 89 sites on one real job). Matches pyarrow's own encoding (quote with an empty
-    # safe set) rather than guessing at which characters need escaping.
-    encodedSiteName = urllib.parse.quote(str(config['siteName']), safe='')
-    scratchSitePath = Path(config['parquetInstEmissionsScratch']) / f"site={encodedSiteName}"
-    shutil.rmtree(scratchSitePath, ignore_errors=True)
+    # 89 sites on one real job). _siteFolder finds the folder by decoding the names
+    # actually on disk, the same lookup the read above used.
+    scratchSitePath = _siteFolder(config['parquetInstEmissionsScratch'], config['siteName'])
+    if scratchSitePath is not None:
+        shutil.rmtree(scratchSitePath, ignore_errors=True)
 
     additionalConversions = [
         {'colName': 'emissions_kgPerYear', 'units': US_TONS_PER_YEAR_UNITS_NAME,     'conversion': _convertKGPerYear2USTonsPerYear},
